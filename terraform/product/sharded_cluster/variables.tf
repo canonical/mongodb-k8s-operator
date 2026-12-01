@@ -236,6 +236,55 @@ variable "ldap_certificate_transfer_integration" {
   }
 }
 
+variable "oauth_integration" {
+  description = "Optional OAuth integration target for the config server. Can be configured on its own, for example when the identity provider's certificate is signed by a publicly-known CA."
+  type = object({
+    name       = optional(string, null)
+    endpoint   = optional(string, null)
+    model_uuid = optional(string, null)
+    url        = optional(string, null)
+  })
+  default = null
+
+  validation {
+    condition = (
+      var.oauth_integration == null ? true : (
+        var.oauth_integration.name != null && var.oauth_integration.name != "" &&
+        var.oauth_integration.endpoint != null && var.oauth_integration.endpoint != "" &&
+        var.oauth_integration.model_uuid != null && var.oauth_integration.model_uuid != ""
+      )
+    )
+    error_message = "oauth_integration must include non-empty 'name', 'endpoint', and 'model_uuid' attributes."
+  }
+}
+
+variable "oauth_certificate_transfer_integration" {
+  description = "Optional OAuth certificate transfer integration target for the config server. Requires oauth_integration to also be set."
+  type = object({
+    name       = optional(string, null)
+    endpoint   = optional(string, null)
+    model_uuid = optional(string, null)
+    url        = optional(string, null)
+  })
+  default = null
+
+  validation {
+    condition = (
+      var.oauth_certificate_transfer_integration == null ? true : (
+        var.oauth_certificate_transfer_integration.name != null && var.oauth_certificate_transfer_integration.name != "" &&
+        var.oauth_certificate_transfer_integration.endpoint != null && var.oauth_certificate_transfer_integration.endpoint != "" &&
+        var.oauth_certificate_transfer_integration.model_uuid != null && var.oauth_certificate_transfer_integration.model_uuid != ""
+      )
+    )
+    error_message = "oauth_certificate_transfer_integration must include non-empty 'name', 'endpoint', and 'model_uuid' attributes."
+  }
+
+  validation {
+    condition     = var.oauth_certificate_transfer_integration == null || var.oauth_integration != null
+    error_message = "oauth_certificate_transfer_integration requires oauth_integration to also be set. oauth_integration can be configured on its own (e.g. when the identity provider's certificate is signed by a publicly-known CA)."
+  }
+}
+
 variable "logging_integration" {
   description = "Optional logging integration target for the config server and shards."
   type = object({

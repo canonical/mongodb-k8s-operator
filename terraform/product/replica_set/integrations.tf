@@ -113,6 +113,42 @@ resource "juju_integration" "ldap_certificate_transfer" {
   depends_on = [module.mongodb]
 }
 
+resource "juju_integration" "oauth" {
+  count      = local.oauth_enabled ? 1 : 0
+  model_uuid = module.mongodb.application.model_uuid
+
+  application {
+    name      = var.oauth_integration.kind == "endpoint" ? var.oauth_integration.name : null
+    endpoint  = var.oauth_integration.kind == "endpoint" ? var.oauth_integration.endpoint : null
+    offer_url = var.oauth_integration.kind == "offer" ? var.oauth_integration.url : null
+  }
+
+  application {
+    name     = module.mongodb.requires["oauth"].name
+    endpoint = module.mongodb.requires["oauth"].endpoint
+  }
+
+  depends_on = [module.mongodb]
+}
+
+resource "juju_integration" "oauth_certificate_transfer" {
+  count      = local.oauth_certificate_transfer_enabled ? 1 : 0
+  model_uuid = module.mongodb.application.model_uuid
+
+  application {
+    name      = var.oauth_certificate_transfer_integration.kind == "endpoint" ? var.oauth_certificate_transfer_integration.name : null
+    endpoint  = var.oauth_certificate_transfer_integration.kind == "endpoint" ? var.oauth_certificate_transfer_integration.endpoint : null
+    offer_url = var.oauth_certificate_transfer_integration.kind == "offer" ? var.oauth_certificate_transfer_integration.url : null
+  }
+
+  application {
+    name     = module.mongodb.requires["oauth_certificate_transfer"].name
+    endpoint = module.mongodb.requires["oauth_certificate_transfer"].endpoint
+  }
+
+  depends_on = [module.mongodb]
+}
+
 resource "juju_integration" "peer_certificates" {
   count      = local.peer_certificates_enabled ? 1 : 0
   model_uuid = module.mongodb.application.model_uuid
