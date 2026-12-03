@@ -81,6 +81,16 @@ output "requires" {
       name     = juju_application.mongodb_k8s.name
       endpoint = "logging"
     }
+    oauth = {
+      kind     = "endpoint"
+      name     = juju_application.mongodb_k8s.name
+      endpoint = "oauth"
+    }
+    oauth_certificate_transfer = {
+      kind     = "endpoint"
+      name     = juju_application.mongodb_k8s.name
+      endpoint = "oauth-certificate-transfer"
+    }
     peer_certificates = {
       kind     = "endpoint"
       name     = juju_application.mongodb_k8s.name

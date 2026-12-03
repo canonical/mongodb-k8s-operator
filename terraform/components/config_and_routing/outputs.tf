@@ -48,18 +48,20 @@ output "provides" {
 output "requires" {
   description = "Map of all \"requires\" endpoints"
   value = {
-    config_server_client_certificates       = module.config_server.requires["client_certificates"]
-    config_server_gcs_credentials           = module.config_server.requires["gcs_credentials"]
-    config_server_ldap                      = module.config_server.requires["ldap"]
-    config_server_ldap_certificate_transfer = module.config_server.requires["ldap_certificate_transfer"]
-    config_server_logging                   = module.config_server.requires["logging"]
-    config_server_peer_certificates         = module.config_server.requires["peer_certificates"]
-    config_server_s3_credentials            = module.config_server.requires["s3_credentials"]
-    config_server_vault_kv                  = module.config_server.requires["vault_kv"]
-    mongos_client_certificates              = module.mongos.requires["client_certificates"]
-    mongos_cluster                          = module.mongos.requires["cluster"]
-    mongos_ldap                             = module.mongos.requires["ldap"]
-    mongos_ldap_certificate_transfer        = module.mongos.requires["ldap_certificate_transfer"]
-    mongos_peer_certificates                = module.mongos.requires["peer_certificates"]
+    config_server_client_certificates        = module.config_server.requires["client_certificates"]
+    config_server_gcs_credentials            = module.config_server.requires["gcs_credentials"]
+    config_server_ldap                       = module.config_server.requires["ldap"]
+    config_server_ldap_certificate_transfer  = module.config_server.requires["ldap_certificate_transfer"]
+    config_server_logging                    = module.config_server.requires["logging"]
+    config_server_oauth                      = module.config_server.requires["oauth"]
+    config_server_oauth_certificate_transfer = module.config_server.requires["oauth_certificate_transfer"]
+    config_server_peer_certificates          = module.config_server.requires["peer_certificates"]
+    config_server_s3_credentials             = module.config_server.requires["s3_credentials"]
+    config_server_vault_kv                   = module.config_server.requires["vault_kv"]
+    mongos_client_certificates               = module.mongos.requires["client_certificates"]
+    mongos_cluster                           = module.mongos.requires["cluster"]
+    mongos_ldap                              = module.mongos.requires["ldap"]
+    mongos_ldap_certificate_transfer         = module.mongos.requires["ldap_certificate_transfer"]
+    mongos_peer_certificates                 = module.mongos.requires["peer_certificates"]
   }
 }

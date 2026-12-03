@@ -107,12 +107,14 @@ resource "terraform_data" "validate_ldap_integrations" {
 
 resource "terraform_data" "validate_cross_model_integration_urls" {
   input = {
-    client_certificates_cross_model_apps       = local.client_certificates_cross_model_apps
-    ldap_cross_model_apps                      = local.ldap_cross_model_apps
-    ldap_certificate_transfer_cross_model_apps = local.ldap_certificate_transfer_cross_model_apps
-    logging_cross_model_apps                   = local.logging_cross_model_apps
-    peer_certificates_cross_model_apps         = local.peer_certificates_cross_model_apps
-    vault_kv_cross_model_apps                  = local.vault_kv_cross_model_apps
+    client_certificates_cross_model_apps        = local.client_certificates_cross_model_apps
+    ldap_cross_model_apps                       = local.ldap_cross_model_apps
+    ldap_certificate_transfer_cross_model_apps  = local.ldap_certificate_transfer_cross_model_apps
+    logging_cross_model_apps                    = local.logging_cross_model_apps
+    oauth_cross_model_apps                      = local.oauth_cross_model_apps
+    oauth_certificate_transfer_cross_model_apps = local.oauth_certificate_transfer_cross_model_apps
+    peer_certificates_cross_model_apps          = local.peer_certificates_cross_model_apps
+    vault_kv_cross_model_apps                   = local.vault_kv_cross_model_apps
   }
 
   lifecycle {
@@ -131,6 +133,14 @@ resource "terraform_data" "validate_cross_model_integration_urls" {
     precondition {
       condition     = length(local.ldap_certificate_transfer_cross_model_apps) == 0 || try(var.ldap_certificate_transfer_integration.url != null && var.ldap_certificate_transfer_integration.url != "", false)
       error_message = "ldap_certificate_transfer_integration.url must be provided when LDAP certificate transfer is cross-model from the config server or mongos."
+    }
+    precondition {
+      condition     = length(local.oauth_cross_model_apps) == 0 || try(var.oauth_integration.url != null && var.oauth_integration.url != "", false)
+      error_message = "oauth_integration.url must be provided when OAuth is cross-model from the config server."
+    }
+    precondition {
+      condition     = length(local.oauth_certificate_transfer_cross_model_apps) == 0 || try(var.oauth_certificate_transfer_integration.url != null && var.oauth_certificate_transfer_integration.url != "", false)
+      error_message = "oauth_certificate_transfer_integration.url must be provided when OAuth certificate transfer is cross-model from the config server."
     }
     precondition {
       condition     = length(local.peer_certificates_cross_model_apps) == 0 || try(var.peer_certificates_integration.url != null && var.peer_certificates_integration.url != "", false)

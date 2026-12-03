@@ -69,13 +69,15 @@ output "provides" {
 output "requires" {
   description = "Map of all \"requires\" endpoints"
   value = {
-    mongodb_client_certificates       = module.mongodb.requires["client_certificates"]
-    mongodb_gcs_credentials           = module.mongodb.requires["gcs_credentials"]
-    mongodb_ldap                      = module.mongodb.requires["ldap"]
-    mongodb_ldap_certificate_transfer = module.mongodb.requires["ldap_certificate_transfer"]
-    mongodb_logging                   = module.mongodb.requires["logging"]
-    mongodb_peer_certificates         = module.mongodb.requires["peer_certificates"]
-    mongodb_s3_credentials            = module.mongodb.requires["s3_credentials"]
-    mongodb_vault_kv                  = module.mongodb.requires["vault_kv"]
+    mongodb_client_certificates        = module.mongodb.requires["client_certificates"]
+    mongodb_gcs_credentials            = module.mongodb.requires["gcs_credentials"]
+    mongodb_ldap                       = module.mongodb.requires["ldap"]
+    mongodb_ldap_certificate_transfer  = module.mongodb.requires["ldap_certificate_transfer"]
+    mongodb_logging                    = module.mongodb.requires["logging"]
+    mongodb_oauth                      = module.mongodb.requires["oauth"]
+    mongodb_oauth_certificate_transfer = module.mongodb.requires["oauth_certificate_transfer"]
+    mongodb_peer_certificates          = module.mongodb.requires["peer_certificates"]
+    mongodb_s3_credentials             = module.mongodb.requires["s3_credentials"]
+    mongodb_vault_kv                   = module.mongodb.requires["vault_kv"]
   }
 }

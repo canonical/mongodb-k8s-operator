@@ -18,16 +18,18 @@ locals {
   use_gcs_secret    = local.gcs_credentials_enabled && (var.gcs_secret_uri != null || local.create_gcs_secret)
   gcs_secret_uri    = coalesce(var.gcs_secret_uri, one(juju_secret.gcs_secret[*].secret_uri), "-")
 
-  backups_integrator_channel  = var.backups_integrator != null ? coalesce(var.backups_integrator.channel, var.backups_integrator.storage_type == "s3" ? "2/stable" : "1/stable") : null
-  client_certificates_enabled = var.client_certificates_integration != null ? true : false
-  encryption_at_rest_enabled  = var.vault_kv_integration != null ? true : false
-  grafana_dashboard_enabled   = var.grafana_dashboard_integration != null ? true : false
-  gcs_credentials_enabled     = try(var.backups_integrator.storage_type == "gcs", false)
-  ldap_enabled                = var.ldap_integration != null && var.ldap_certificate_transfer_integration != null ? true : false
-  logging_enabled             = var.logging_integration != null ? true : false
-  metrics_endpoint_enabled    = var.metrics_endpoint_integration != null ? true : false
-  peer_certificates_enabled   = var.peer_certificates_integration != null ? true : false
-  s3_credentials_enabled      = try(var.backups_integrator.storage_type == "s3", false)
+  backups_integrator_channel         = var.backups_integrator != null ? coalesce(var.backups_integrator.channel, var.backups_integrator.storage_type == "s3" ? "2/stable" : "1/stable") : null
+  client_certificates_enabled        = var.client_certificates_integration != null ? true : false
+  encryption_at_rest_enabled         = var.vault_kv_integration != null ? true : false
+  grafana_dashboard_enabled          = var.grafana_dashboard_integration != null ? true : false
+  gcs_credentials_enabled            = try(var.backups_integrator.storage_type == "gcs", false)
+  ldap_enabled                       = var.ldap_integration != null && var.ldap_certificate_transfer_integration != null ? true : false
+  logging_enabled                    = var.logging_integration != null ? true : false
+  metrics_endpoint_enabled           = var.metrics_endpoint_integration != null ? true : false
+  oauth_enabled                      = var.oauth_integration != null ? true : false
+  oauth_certificate_transfer_enabled = var.oauth_certificate_transfer_integration != null ? true : false
+  peer_certificates_enabled          = var.peer_certificates_integration != null ? true : false
+  s3_credentials_enabled             = try(var.backups_integrator.storage_type == "s3", false)
 
   shards = [
     for app in coalesce(var.shards, []) : app if app != null
@@ -44,6 +46,9 @@ locals {
   ldap_mongo_apps = [
     { app_name = var.config_server.app_name, model_uuid = var.config_server.model_uuid },
     { app_name = var.mongos.app_name, model_uuid = var.mongos.model_uuid },
+  ]
+  config_server_app = [
+    { app_name = var.config_server.app_name, model_uuid = var.config_server.model_uuid },
   ]
 
   ldap_integrations = compact([
@@ -78,6 +83,20 @@ locals {
   ldap_certificate_transfer_cross_model_apps = local.ldap_enabled ? [
     for app in local.ldap_mongo_apps :
     app if app.model_uuid != var.ldap_certificate_transfer_integration.model_uuid
+  ] : []
+
+  oauth_apps = local.oauth_enabled ? local.config_server_app : []
+
+  oauth_cross_model_apps = local.oauth_enabled ? [
+    for app in local.config_server_app :
+    app if app.model_uuid != var.oauth_integration.model_uuid
+  ] : []
+
+  oauth_certificate_transfer_apps = local.oauth_certificate_transfer_enabled ? local.config_server_app : []
+
+  oauth_certificate_transfer_cross_model_apps = local.oauth_certificate_transfer_enabled ? [
+    for app in local.config_server_app :
+    app if app.model_uuid != var.oauth_certificate_transfer_integration.model_uuid
   ] : []
 
   peer_certificates_apps = local.peer_certificates_enabled ? local.mongo_apps : []
@@ -159,6 +178,14 @@ locals {
   ldap_certificate_transfer_requires = {
     (module.config_and_routing.requires["config_server_ldap_certificate_transfer"].name) = module.config_and_routing.requires["config_server_ldap_certificate_transfer"]
     (module.config_and_routing.requires["mongos_ldap_certificate_transfer"].name)        = module.config_and_routing.requires["mongos_ldap_certificate_transfer"]
+  }
+
+  oauth_requires = {
+    (module.config_and_routing.requires["config_server_oauth"].name) = module.config_and_routing.requires["config_server_oauth"]
+  }
+
+  oauth_certificate_transfer_requires = {
+    (module.config_and_routing.requires["config_server_oauth_certificate_transfer"].name) = module.config_and_routing.requires["config_server_oauth_certificate_transfer"]
   }
 
   peer_certificates_requires = merge(

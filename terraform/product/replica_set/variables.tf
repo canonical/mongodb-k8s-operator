@@ -311,6 +311,85 @@ variable "ldap_certificate_transfer_integration" {
   }
 }
 
+variable "oauth_integration" {
+  description = "Optional OAuth integration target. Can be configured on its own, for example when the identity provider's certificate is signed by a publicly-known CA. Use kind = \"endpoint\" with name/endpoint for same-model integrations, or kind = \"offer\" with url for cross-model integrations."
+  type = object({
+    kind     = string
+    name     = optional(string, null)
+    endpoint = optional(string, null)
+    url      = optional(string, null)
+  })
+  default = null
+
+  validation {
+    condition     = var.oauth_integration == null || contains(["endpoint", "offer"], var.oauth_integration.kind)
+    error_message = "oauth_integration.kind must be either \"endpoint\" or \"offer\"."
+  }
+
+  validation {
+    condition = (
+      var.oauth_integration == null ? true :
+      var.oauth_integration.kind == "endpoint" ? (
+        var.oauth_integration.name != null && var.oauth_integration.name != "" &&
+        var.oauth_integration.endpoint != null && var.oauth_integration.endpoint != ""
+      ) : true
+    )
+    error_message = "Both 'name' and 'endpoint' attributes must be provided for an in-model integration."
+  }
+
+  validation {
+    condition = (
+      var.oauth_integration == null ? true :
+      var.oauth_integration.kind == "offer" ? (
+        var.oauth_integration.url != null && var.oauth_integration.url != ""
+      ) : true
+    )
+    error_message = "The 'url' attribute must be provided for a cross-model integration."
+  }
+}
+
+variable "oauth_certificate_transfer_integration" {
+  description = "Optional OAuth certificate transfer integration target. Requires oauth_integration to also be set. Use kind = \"endpoint\" with name/endpoint for same-model integrations, or kind = \"offer\" with url for cross-model integrations."
+  type = object({
+    kind     = string
+    name     = optional(string, null)
+    endpoint = optional(string, null)
+    url      = optional(string, null)
+  })
+  default = null
+
+  validation {
+    condition     = var.oauth_certificate_transfer_integration == null || contains(["endpoint", "offer"], var.oauth_certificate_transfer_integration.kind)
+    error_message = "oauth_certificate_transfer_integration.kind must be either \"endpoint\" or \"offer\"."
+  }
+
+  validation {
+    condition = (
+      var.oauth_certificate_transfer_integration == null ? true :
+      var.oauth_certificate_transfer_integration.kind == "endpoint" ? (
+        var.oauth_certificate_transfer_integration.name != null && var.oauth_certificate_transfer_integration.name != "" &&
+        var.oauth_certificate_transfer_integration.endpoint != null && var.oauth_certificate_transfer_integration.endpoint != ""
+      ) : true
+    )
+    error_message = "Both 'name' and 'endpoint' attributes must be provided for an in-model integration."
+  }
+
+  validation {
+    condition = (
+      var.oauth_certificate_transfer_integration == null ? true :
+      var.oauth_certificate_transfer_integration.kind == "offer" ? (
+        var.oauth_certificate_transfer_integration.url != null && var.oauth_certificate_transfer_integration.url != ""
+      ) : true
+    )
+    error_message = "The 'url' attribute must be provided for a cross-model integration."
+  }
+
+  validation {
+    condition     = var.oauth_certificate_transfer_integration == null || var.oauth_integration != null
+    error_message = "oauth_certificate_transfer_integration requires oauth_integration to also be set. oauth_integration can be configured on its own (e.g. when the identity provider's certificate is signed by a publicly-known CA)."
+  }
+}
+
 variable "peer_certificates_integration" {
   description = "Optional peer TLS certificates integration target. Use kind = \"endpoint\" with name/endpoint for same-model integrations, or kind = \"offer\" with url for cross-model integrations."
   type = object({

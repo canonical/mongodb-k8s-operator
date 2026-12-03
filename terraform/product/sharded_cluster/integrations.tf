@@ -198,6 +198,42 @@ resource "juju_integration" "metrics_endpoint" {
   depends_on = [module.config_and_routing, module.shards]
 }
 
+resource "juju_integration" "oauth" {
+  for_each   = { for app in local.oauth_apps : app.app_name => app }
+  model_uuid = each.value.model_uuid
+
+  application {
+    name      = each.value.model_uuid == var.oauth_integration.model_uuid ? var.oauth_integration.name : null
+    endpoint  = each.value.model_uuid == var.oauth_integration.model_uuid ? var.oauth_integration.endpoint : null
+    offer_url = each.value.model_uuid != var.oauth_integration.model_uuid ? var.oauth_integration.url : null
+  }
+
+  application {
+    name     = local.oauth_requires[each.value.app_name].name
+    endpoint = local.oauth_requires[each.value.app_name].endpoint
+  }
+
+  depends_on = [module.config_and_routing]
+}
+
+resource "juju_integration" "oauth_certificate_transfer" {
+  for_each   = { for app in local.oauth_certificate_transfer_apps : app.app_name => app }
+  model_uuid = each.value.model_uuid
+
+  application {
+    name      = each.value.model_uuid == var.oauth_certificate_transfer_integration.model_uuid ? var.oauth_certificate_transfer_integration.name : null
+    endpoint  = each.value.model_uuid == var.oauth_certificate_transfer_integration.model_uuid ? var.oauth_certificate_transfer_integration.endpoint : null
+    offer_url = each.value.model_uuid != var.oauth_certificate_transfer_integration.model_uuid ? var.oauth_certificate_transfer_integration.url : null
+  }
+
+  application {
+    name     = local.oauth_certificate_transfer_requires[each.value.app_name].name
+    endpoint = local.oauth_certificate_transfer_requires[each.value.app_name].endpoint
+  }
+
+  depends_on = [module.config_and_routing]
+}
+
 resource "juju_integration" "peer_certificates" {
   for_each   = { for app in local.peer_certificates_apps : app.app_name => app }
   model_uuid = each.value.model_uuid
